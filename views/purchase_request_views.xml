@@ -1,0 +1,97 @@
+<odoo>
+    <record id="purchase_request_view_tree" model="ir.ui.view">
+        <field name="name">purchase request tree</field>
+        <field name="model">purchase.request</field>
+        <field name="arch" type="xml">
+        <list multi_edit="1">
+            <field name="name"/>
+            <field name="request_date"/>
+            <field name="requested_by"/>
+            <field name="priority"/>
+            <field name="justification"/>
+            <field name="state"/>
+            <field name="total_amount"/>
+            <field name="requires_budget_check"/>
+            <field name="department_id"/>
+        </list>
+        </field>
+    </record>
+
+
+    <record id="purchase_request_view_form" model="ir.ui.view">
+        <field name="name">purchase request form</field>
+        <field name="model">purchase.request</field>
+        <field name="arch" type="xml">
+        <form>
+            <header>
+                <button name="action_submit" type="object" string="Submit" class="btn-primary"
+                invisible="state != 'draft'"/>
+                <button name="action_department_approve" type="object" string="Dept Approve" class="btn-primary"
+                invisible="state != 'submitted'"/>
+                <button name="action_purchase_approve" type="object" string="Purchase Approve" class="btn-primary"
+                invisible="state != 'dept_approved'"/>
+                <button name="action_create_po" type="object" string="Create PO" class="btn-primary"
+                invisible="state != 'purchase_approved'"/>
+                <button name="action_reject" type="object" string="Reject" class="btn-secondary"
+                invisible="state != 'submitted' and state != 'dept_approved'" groups="purchase.group_purchase_manager"/>
+<!-- The reject button should appear for purchase/department managers, However there is no department manager group -->
+                <field name="state" widget="statusbar"/>
+            </header>
+            <sheet>
+                <widget name="web_ribbon" title="Rejected" bg_color="text-bg-danger" invisible="state != 'rejected'"/>
+                <widget name="web_ribbon" title="Purchase Approved" bg_color="text-bg-success" invisible="state != 'purchase_approved'"/>
+                <div class="oe_title">
+                    <label for="name"/>
+                        <h1>
+                            <field name="name" readonly="state != 'draft'"/>
+                        </h1>
+                </div>
+
+                <group>
+                    <field name="request_date" readonly="state != 'draft'"/>
+                    <field name="requested_by" readonly="state != 'draft'"/>
+                    <field name="department_id" readonly="state != 'draft'"/>
+                    <field name="priority" readonly="state != 'draft'"/>
+                    <field name="justification" readonly="state != 'draft'"/>
+                    <field name="total_amount"/>
+                    <field name="requires_budget_check"/>
+                    <field name="reject_reason" invisible="state != 'rejected'"/>
+                </group>
+
+                <notebook>
+                    <page string="Request Lines" name="request_lines">
+                        <field name="line_ids" widget="sol_o2m" mode="list">
+                            <list string="Purchase Request Lines" editable="bottom" limit="200">
+                                <field name="product_id" readonly="state != 'draft'"/>
+                                <field name="description" readonly="state != 'draft'"/>
+                                <field name="quantity" readonly="state != 'draft'"/>
+                                <field name="estimated_price" readonly="state != 'draft'"/>
+                                <field name="line_total"/>
+                                <field name="supplier_id" readonly="state != 'draft'"/>
+                                <field name="uom_id"/>
+                            </list>
+                        </field>
+                    </page>
+                </notebook>
+            </sheet>
+        </form>
+        </field>
+    </record>
+
+
+
+    <record id="purchase_request_action" model="ir.actions.act_window">
+        <field name="name">Purchase Request</field>
+        <field name="res_model">purchase.request</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+
+
+    <menuitem
+            id="purchase_request_menu_item"
+            name="Purchase Request"
+            parent="purchase_request_root_menu"
+            action="purchase_request_action"
+    />
+</odoo>

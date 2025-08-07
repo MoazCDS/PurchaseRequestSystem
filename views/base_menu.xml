@@ -1,0 +1,6 @@
+<odoo>
+    <menuitem
+            id="purchase_request_root_menu"
+            name="Purchase Request"
+    />
+</odoo>
